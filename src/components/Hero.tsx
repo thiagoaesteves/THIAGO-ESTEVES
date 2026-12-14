@@ -35,9 +35,14 @@ export const Hero: React.FC<HeroProps> = ({
         {/* Top Hero Row: Headline on the left, Monumental Watermark Monogram on the right bleeding softly */}
         <div className="relative pt-2 sm:pt-4 my-auto min-h-[180px] sm:min-h-[240px] md:min-h-[280px] flex items-center">
           <div className="max-w-4xl relative z-10">
-            <h1 className="font-disp font-extrabold text-3xl sm:text-5xl md:text-6xl lg:text-[3.75rem] xl:text-[4.5rem] tracking-tight text-white leading-[1.05] break-words">
-              Creative Copywriter <br />
-              <span className="font-serif-it italic font-normal text-[#D4FF3A] inline-block sm:whitespace-nowrap">
+            <h1 className="text-[#F6F7F2] leading-[1.02] break-words">
+              <span className="block font-disp font-bold tracking-tight text-3xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl mb-1.5">
+                Thiago Esteves
+              </span>
+              <span className="block font-serif-it italic font-normal tracking-tight text-[#F6F7F2] text-3xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl">
+                Creative Copywriter
+              </span>
+              <span className="block font-serif-it italic font-normal tracking-tight text-[#D4FF3A] text-3xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl sm:whitespace-nowrap">
                 &amp; Storyteller
               </span>
             </h1>
@@ -138,3 +143,5 @@ export const Hero: React.FC<HeroProps> = ({
     </section>
   );
 };
+
+export default Hero;

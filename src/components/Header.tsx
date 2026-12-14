@@ -1,12 +1,38 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
 
 export const Header: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showNameInNav, setShowNameInNav] = useState(false);
   const mobileMenuOpen = isOpen;
   const setMobileMenuOpen = setIsOpen;
   const { isEditMode, gridColumns, setGridColumns } = useCms();
+
+  useEffect(() => {
+    const heroElement = document.getElementById('home');
+
+    if (!heroElement) {
+      const handleScrollFallback = () => {
+        setShowNameInNav(window.scrollY > window.innerHeight * 0.75);
+      };
+      window.addEventListener('scroll', handleScrollFallback, { passive: true });
+      handleScrollFallback();
+      return () => window.removeEventListener('scroll', handleScrollFallback);
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowNameInNav(!entry.isIntersecting);
+      },
+      {
+        threshold: 0.05,
+      }
+    );
+
+    observer.observe(heroElement);
+    return () => observer.disconnect();
+  }, []);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
     e.preventDefault();
@@ -48,7 +74,7 @@ export const Header: React.FC = () => {
             id="brand-logo-link"
             href="#home"
             onClick={(e) => handleNavClick(e, 'home')}
-            className="flex items-center gap-3 text-xl font-bold tracking-tight text-[#F6F7F2] hover:opacity-95 transition-opacity cursor-pointer select-none"
+            className="flex items-center text-xl font-bold tracking-tight text-[#F6F7F2] hover:opacity-95 transition-opacity cursor-pointer select-none"
             aria-label="Thiago Esteves - Início"
           >
             <svg
@@ -80,7 +106,13 @@ export const Header: React.FC = () => {
                 />
               </g>
             </svg>
-            <span className="font-disp tracking-[-0.02em] text-lg sm:text-xl font-bold">
+            <span
+              className={`font-disp tracking-[-0.02em] text-lg sm:text-xl font-bold whitespace-nowrap overflow-hidden transition-all duration-300 ease-out ${
+                showNameInNav
+                  ? 'max-w-[220px] opacity-100 ml-3 translate-x-0'
+                  : 'max-w-0 opacity-0 ml-0 -translate-x-2 pointer-events-none'
+              }`}
+            >
               Thiago Esteves
             </span>
           </a>
