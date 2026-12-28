@@ -1,5 +1,5 @@
-import React from 'react';
-import { Type, Sliders, Sparkles } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Type, Sliders, Sparkles, RectangleVertical, Square } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
 import { ORIGINAL_HEADLINE_DATA, HeadlinerData } from '../data/headliner';
 import { ProfilePhotoBox } from './ProfilePhotoBox';
@@ -45,6 +45,17 @@ export const HeadlinerSection: React.FC = () => {
 
   const safeHeadliner = { ...ORIGINAL_HEADLINE_DATA, ...(headliner || {}) };
   const currentTitle = safeHeadliner?.title || ORIGINAL_HEADLINE_DATA.title || 'Quem é do Méier não bobéia.';
+
+  const rawPhotoAspect = (safeHeadliner as any)?.photoAspect;
+  const [photoAspect, setPhotoAspect] = useState<'vertical' | 'square'>(
+    rawPhotoAspect === 'square' ? 'square' : 'vertical'
+  );
+
+  useEffect(() => {
+    if (rawPhotoAspect === 'square' || rawPhotoAspect === 'vertical') {
+      setPhotoAspect(rawPhotoAspect);
+    }
+  }, [rawPhotoAspect]);
 
   const cleanName = (safeHeadliner?.name || ORIGINAL_HEADLINE_DATA.name || 'Thiago Esteves').replace(/\s*undefined\b/gi, '').trim();
   const cleanRole = (safeHeadliner?.role || ORIGINAL_HEADLINE_DATA.role || 'Creative Copywriter & Storyteller').replace(/\s*undefined\b/gi, '').trim();
@@ -114,17 +125,22 @@ export const HeadlinerSection: React.FC = () => {
     }
   };
 
+  const handlePhotoAspectChange = (aspect: 'vertical' | 'square') => {
+    setPhotoAspect(aspect);
+    handleUpdateField('photoAspect', aspect);
+  };
+
   return (
     <section
       id="headliner"
-      className="w-full bg-[#2340FF] text-white flex flex-col justify-between pt-4 sm:pt-6 lg:pt-[clamp(1rem,2.8vh,2.5rem)] pb-8 sm:pb-12 lg:pb-[clamp(2rem,4.5vh,3.5rem)] px-6 sm:px-10 lg:px-16 scroll-mt-[69px] sm:scroll-mt-[73px] relative min-h-[calc(100dvh-69px)] sm:min-h-[calc(100dvh-73px)] overflow-hidden"
+      className="w-full bg-[#2340FF] text-white flex flex-col justify-between pt-4 sm:pt-6 lg:pt-6 pb-6 sm:pb-8 lg:pb-6 px-6 sm:px-10 lg:px-16 scroll-mt-[69px] sm:scroll-mt-[73px] relative min-h-[calc(100dvh-69px)] sm:min-h-[calc(100dvh-73px)] overflow-hidden"
     >
       <div 
         className="absolute inset-0 opacity-[0.035] pointer-events-none bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:24px_24px]" 
         aria-hidden="true" 
       />
 
-      <div className="max-w-[1600px] w-full mx-auto flex-1 flex flex-col justify-between relative z-10 space-y-3 sm:space-y-4 lg:space-y-[clamp(0.75rem,2vh,1.5rem)]">
+      <div className="max-w-[1600px] w-full mx-auto flex-1 flex flex-col justify-between relative z-10 space-y-3 sm:space-y-4 lg:space-y-4">
         
         {isEditMode && (
           <div className="flex flex-wrap items-center gap-3 p-2.5 rounded-xl bg-black/80 backdrop-blur-md border border-[#D4FF3A]/30 text-xs font-mono-code mb-1 shadow-xl">
@@ -147,19 +163,46 @@ export const HeadlinerSection: React.FC = () => {
                 </button>
               ))}
             </div>
+
+            <div className="flex items-center gap-1 border-l border-white/20 pl-2">
+              <span className="text-[#D4FF3A] font-bold text-[10px] uppercase mr-1">Foto:</span>
+              <button
+                type="button"
+                onClick={() => handlePhotoAspectChange('vertical')}
+                className={`flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase transition-all cursor-pointer ${
+                  photoAspect === 'vertical'
+                    ? 'bg-[#D4FF3A] text-[#0F1222] font-black'
+                    : 'bg-white/10 text-white hover:bg-white/20'
+                }`}
+              >
+                <RectangleVertical className="w-3 h-3" /> Vertical
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePhotoAspectChange('square')}
+                className={`flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase transition-all cursor-pointer ${
+                  photoAspect === 'square'
+                    ? 'bg-[#D4FF3A] text-[#0F1222] font-black'
+                    : 'bg-white/10 text-white hover:bg-white/20'
+                }`}
+              >
+                <Square className="w-3 h-3" /> Quadrado
+              </button>
+            </div>
           </div>
         )}
 
         {/* Grid Principal Otimizado: col-span-4 para foto e col-span-8 estendido até o limite direito */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start w-full">
           
-          <div className="lg:col-span-4 flex justify-center lg:justify-start items-center">
+          <div className="lg:col-span-4 flex justify-center lg:justify-start items-start w-full">
             <ProfilePhotoBox
               isEditMode={isEditMode}
               cleanName={cleanName}
               cleanRole={cleanRole}
               cleanBadge={cleanBadge}
               defaultPhotoUrl={photoUrl}
+              photoAspect={photoAspect}
               onPhotoUpdated={(url) => handleUpdateField('photoUrl', url)}
               renderTextLayer={
                 <>
@@ -220,7 +263,7 @@ export const HeadlinerSection: React.FC = () => {
                 />
               </div>
             ) : (
-              <div className="mb-3 sm:mb-4 lg:mb-[clamp(0.5rem,1.5vh,1rem)] w-full">
+              <div className="mb-3 sm:mb-4 lg:mb-3 w-full">
                 <h2 className={`font-disp font-extrabold ${titleSizeClass} tracking-[-0.03em] text-white leading-tight sm:leading-[1.08] relative break-words`}>
                   <span className="text-[#D4FF3A] font-serif select-none mr-1.5 inline-block -translate-y-0.5">“</span>
                   {titleParts[0]}
@@ -258,7 +301,7 @@ export const HeadlinerSection: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="space-y-2 sm:space-y-3 lg:space-y-[clamp(0.375rem,1vh,0.75rem)] w-full">
+              <div className="space-y-2 sm:space-y-3 lg:space-y-3 w-full">
                 {effectiveNarrativeItems.map((item: any, idx: number) => {
                   const colorClass = TEXT_COLOR_MAP[item.color] || 'text-white/95';
                   const styleClass = TEXT_STYLE_MAP[item.style] || 'font-sans font-normal';
@@ -282,7 +325,7 @@ export const HeadlinerSection: React.FC = () => {
         </div>
 
         {/* Rodapé da Seção com alinhamento na linha limite da foto */}
-        <div className="pt-3 sm:pt-5 lg:pt-[clamp(0.75rem,1.8vh,1.25rem)] pb-1 sm:pb-2 border-t border-white/20 w-full">
+        <div className="pt-4 mt-4 pb-1 sm:pb-2 border-t border-white/20 w-full">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 lg:gap-12 w-full">
             
             <div className="flex flex-col space-y-0.5 sm:space-y-1">

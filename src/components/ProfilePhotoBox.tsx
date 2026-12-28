@@ -33,6 +33,7 @@ interface ProfilePhotoBoxProps {
   defaultPhotoUrl: string;
   onPhotoUpdated?: (url: string) => void;
   renderTextLayer?: React.ReactNode;
+  photoAspect?: 'vertical' | 'square';
 }
 
 export const ProfilePhotoBox: React.FC<ProfilePhotoBoxProps> = ({
@@ -43,6 +44,7 @@ export const ProfilePhotoBox: React.FC<ProfilePhotoBoxProps> = ({
   defaultPhotoUrl,
   onPhotoUpdated,
   renderTextLayer,
+  photoAspect = 'vertical',
 }) => {
   // Estado local sincronizado em tempo real com o Firestore (onSnapshot)
   const [profile, setProfile] = useState<ProfileMetadata>(() => ({
@@ -327,12 +329,22 @@ export const ProfilePhotoBox: React.FC<ProfilePhotoBoxProps> = ({
 
   const displayPhotoUrl = profile.image_url || defaultPhotoUrl || DEFAULT_PROFILE_METADATA.image_url;
 
+  const controlWidthClass =
+    photoAspect === 'square'
+      ? 'w-full max-w-xs sm:max-w-sm'
+      : 'w-full max-w-[300px] sm:max-w-[320px] lg:max-w-[336px]';
+
+  const boxSizeClass =
+    photoAspect === 'square'
+      ? 'w-full max-w-xs sm:max-w-sm aspect-square max-h-[384px]'
+      : 'w-full max-w-[300px] sm:max-w-[320px] lg:max-w-[336px] aspect-[4/5] max-h-[420px]';
+
   return (
-    <div className="relative flex flex-col items-center lg:items-start select-none">
+    <div className="relative flex flex-col items-center lg:items-start select-none w-full">
       {/* Barra de Ações Rápidas no Modo Edição */}
       {isEditMode && (
         <>
-          <div className="mb-2 flex items-center justify-between w-full max-w-[310px] gap-2">
+          <div className={`mb-2 flex items-center justify-between gap-2 ${controlWidthClass}`}>
           <button
             type="button"
             onClick={() => setIsEditorOpen(!isEditorOpen)}
@@ -383,7 +395,7 @@ export const ProfilePhotoBox: React.FC<ProfilePhotoBoxProps> = ({
 
         {/* Feedback visual de erro ao salvar no Firestore */}
         {saveErrorMessage && (
-          <div className="mb-2 w-full max-w-[310px] text-[9px] font-mono-code text-red-300 bg-red-950/85 border border-red-500/50 p-2.5 rounded-xl flex items-start justify-between gap-1.5 shadow-xl animate-in fade-in duration-200">
+          <div className={`mb-2 text-[9px] font-mono-code text-red-300 bg-red-950/85 border border-red-500/50 p-2.5 rounded-xl flex items-start justify-between gap-1.5 shadow-xl animate-in fade-in duration-200 ${controlWidthClass}`}>
             <div className="flex items-start gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
               <div className="flex-1">
@@ -404,7 +416,7 @@ export const ProfilePhotoBox: React.FC<ProfilePhotoBoxProps> = ({
 
         {/* Feedback visual de sucesso ao salvar no Firestore (quando painel fechado) */}
         {saveSuccessMessage && !isEditorOpen && (
-          <div className="mb-2 w-full max-w-[310px] text-[9px] font-mono-code text-[#D4FF3A] bg-black/90 border border-[#D4FF3A]/50 p-2 rounded-xl flex items-center justify-between gap-1.5 shadow-xl animate-in fade-in duration-200">
+          <div className={`mb-2 text-[9px] font-mono-code text-[#D4FF3A] bg-black/90 border border-[#D4FF3A]/50 p-2 rounded-xl flex items-center justify-between gap-1.5 shadow-xl animate-in fade-in duration-200 ${controlWidthClass}`}>
             <div className="flex items-center gap-1.5">
               <Check className="w-3.5 h-3.5 text-[#D4FF3A] shrink-0" />
               <span>{saveSuccessMessage}</span>
@@ -431,7 +443,7 @@ export const ProfilePhotoBox: React.FC<ProfilePhotoBoxProps> = ({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className={`relative w-[240px] sm:w-[265px] lg:w-[295px] xl:w-[310px] aspect-[4/5] rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.35)] border border-white/20 bg-[#0F1222] group flex flex-col ${
+        className={`relative ${boxSizeClass} rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.35)] border border-white/20 bg-[#0F1222] group flex flex-col transition-all duration-300 ${
           isEditMode ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}
       >
@@ -510,7 +522,7 @@ export const ProfilePhotoBox: React.FC<ProfilePhotoBoxProps> = ({
           PAINEL FLUTUANTE DE EDIÇÃO INTERATIVA DA FOTO (EM TEMPO REAL)
           ========================================================================= */}
       {isEditMode && isEditorOpen && (
-        <div className="mt-3 w-full max-w-[310px] bg-black/95 backdrop-blur-xl border border-[#D4FF3A]/40 rounded-xl p-3 shadow-2xl z-30 font-mono-code text-white animate-in fade-in zoom-in-95 duration-200">
+        <div className={`mt-3 ${controlWidthClass} bg-black/95 backdrop-blur-xl border border-[#D4FF3A]/40 rounded-xl p-3 shadow-2xl z-30 font-mono-code text-white animate-in fade-in zoom-in-95 duration-200`}>
           {/* Cabeçalho do Painel */}
           <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-2.5">
             <div className="flex items-center gap-1.5 text-[#D4FF3A] font-bold text-[11px] uppercase">
