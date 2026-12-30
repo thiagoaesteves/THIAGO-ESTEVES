@@ -20,6 +20,8 @@ import {
   AlignLeft,
   AlignCenter,
   AlignRight,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { CaseItem, CaseBlock, CaseBlockType, GridSpanType } from '../types';
 import { useCms } from '../context/CmsContext';
@@ -76,6 +78,7 @@ export const CaseModal: React.FC<CaseModalProps> = ({
       concept: merged.concept || '',
       deliv: merged.deliv || '',
       lado: merged.lado || 'A',
+      hidden: Boolean(merged.hidden),
       faixa: merged.faixa || '',
       gridSpan: (merged.gridSpan || 'half') as GridSpanType,
       text: Array.isArray(merged.text) ? merged.text : [],
@@ -253,9 +256,20 @@ export const CaseModal: React.FC<CaseModalProps> = ({
   const ladoLabel =
     safeItem.lado === 'A' ? 'Lado A' : safeItem.lado === 'B' ? 'Lado B' : 'Faixa Bônus';
 
-  const currentIndex = allCases.findIndex((c) => c.slug === safeItem.slug);
-  const prevCase = currentIndex > 0 ? allCases[currentIndex - 1] : allCases[allCases.length - 1];
-  const nextCase = currentIndex < allCases.length - 1 ? allCases[currentIndex + 1] : allCases[0];
+  const navigableCases = Array.isArray(allCases) ? allCases : [];
+  const currentIndex = navigableCases.findIndex((c) => c.slug === safeItem.slug);
+  const prevCase =
+    navigableCases.length > 1
+      ? currentIndex > 0
+        ? navigableCases[currentIndex - 1]
+        : navigableCases[navigableCases.length - 1]
+      : null;
+  const nextCase =
+    navigableCases.length > 1
+      ? currentIndex < navigableCases.length - 1
+        ? navigableCases[currentIndex + 1]
+        : navigableCases[0]
+      : null;
 
   const handlePlayVideo = (key: string) => {
     setPlayingVideos((prev) => ({ ...prev, [key]: true }));
@@ -1088,9 +1102,39 @@ export const CaseModal: React.FC<CaseModalProps> = ({
               </span>
 
               {isEditMode && (
-                <span className="px-2 py-0.5 rounded bg-[#2340FF] text-white text-[11px] font-mono-code font-bold uppercase tracking-wider">
-                  Edição Ativa
-                </span>
+                <>
+                  <span className="px-2 py-0.5 rounded bg-[#2340FF] text-white text-[11px] font-mono-code font-bold uppercase tracking-wider">
+                    Edição Ativa
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => updateCaseField(safeItem.slug, 'hidden', !safeItem.hidden)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono-code font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                      safeItem.hidden
+                        ? 'bg-amber-500 hover:bg-amber-400 text-black'
+                        : isLadoB
+                        ? 'bg-white/10 hover:bg-white/20 text-white'
+                        : 'bg-black/10 hover:bg-black/20 text-[#0F1222]'
+                    }`}
+                    title={
+                      safeItem.hidden
+                        ? 'Exibir este case para o público'
+                        : 'Ocultar este case (manter como rascunho)'
+                    }
+                  >
+                    {safeItem.hidden ? (
+                      <>
+                        <EyeOff className="w-3.5 h-3.5" />
+                        <span>Oculto (rascunho)</span>
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>Visível</span>
+                      </>
+                    )}
+                  </button>
+                </>
               )}
             </div>
 
@@ -1649,61 +1693,71 @@ export const CaseModal: React.FC<CaseModalProps> = ({
             )}
 
             {/* Bottom Navigation: Anterior / Próximo */}
-            <div className="pt-8 sm:pt-12 mt-8 sm:mt-12 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 sm:gap-6">
-              <button
-                id="btn-prev-case"
-                type="button"
-                onClick={() => onSelectCase(prevCase)}
-                className="group flex items-center gap-3 text-left cursor-pointer p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors min-h-[44px]"
-              >
-                <div
-                  className={`p-2.5 sm:p-3 rounded-full transition-transform group-hover:-translate-x-1 shrink-0 ${
-                    isLadoB ? 'bg-white/10 text-white' : 'bg-black/5 text-[#0F1222]'
-                  }`}
-                >
-                  <ArrowLeft className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <span
-                    className={`font-mono-code text-[11px] uppercase tracking-widest block ${
-                      isLadoB ? 'text-[#AFC0FF]' : 'text-[#5B6070]'
-                    }`}
+            {(prevCase || nextCase) && (
+              <div className="pt-8 sm:pt-12 mt-8 sm:mt-12 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 sm:gap-6">
+                {prevCase ? (
+                  <button
+                    id="btn-prev-case"
+                    type="button"
+                    onClick={() => onSelectCase(prevCase)}
+                    className="group flex items-center gap-3 text-left cursor-pointer p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors min-h-[44px]"
                   >
-                    Anterior
-                  </span>
-                  <span className="font-disp font-bold text-base sm:text-lg group-hover:underline truncate block">
-                    {prevCase.name}
-                  </span>
-                </div>
-              </button>
+                    <div
+                      className={`p-2.5 sm:p-3 rounded-full transition-transform group-hover:-translate-x-1 shrink-0 ${
+                        isLadoB ? 'bg-white/10 text-white' : 'bg-black/5 text-[#0F1222]'
+                      }`}
+                    >
+                      <ArrowLeft className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <span
+                        className={`font-mono-code text-[11px] uppercase tracking-widest block ${
+                          isLadoB ? 'text-[#AFC0FF]' : 'text-[#5B6070]'
+                        }`}
+                      >
+                        Anterior
+                      </span>
+                      <span className="font-disp font-bold text-base sm:text-lg group-hover:underline truncate block">
+                        {prevCase.name}
+                      </span>
+                    </div>
+                  </button>
+                ) : (
+                  <div />
+                )}
 
-              <button
-                id="btn-next-case"
-                type="button"
-                onClick={() => onSelectCase(nextCase)}
-                className="group flex items-center justify-end gap-3 text-right cursor-pointer p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors min-h-[44px]"
-              >
-                <div className="min-w-0">
-                  <span
-                    className={`font-mono-code text-[11px] uppercase tracking-widest block ${
-                      isLadoB ? 'text-[#AFC0FF]' : 'text-[#5B6070]'
-                    }`}
+                {nextCase ? (
+                  <button
+                    id="btn-next-case"
+                    type="button"
+                    onClick={() => onSelectCase(nextCase)}
+                    className="group flex items-center justify-end gap-3 text-right cursor-pointer p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors min-h-[44px]"
                   >
-                    Próximo
-                  </span>
-                  <span className="font-disp font-bold text-base sm:text-lg group-hover:underline truncate block">
-                    {nextCase.name}
-                  </span>
-                </div>
-                <div
-                  className={`p-2.5 sm:p-3 rounded-full transition-transform group-hover:translate-x-1 shrink-0 ${
-                    isLadoB ? 'bg-white/10 text-white' : 'bg-black/5 text-[#0F1222]'
-                  }`}
-                >
-                  <ArrowRight className="w-5 h-5" />
-                </div>
-              </button>
-            </div>
+                    <div className="min-w-0">
+                      <span
+                        className={`font-mono-code text-[11px] uppercase tracking-widest block ${
+                          isLadoB ? 'text-[#AFC0FF]' : 'text-[#5B6070]'
+                        }`}
+                      >
+                        Próximo
+                      </span>
+                      <span className="font-disp font-bold text-base sm:text-lg group-hover:underline truncate block">
+                        {nextCase.name}
+                      </span>
+                    </div>
+                    <div
+                      className={`p-2.5 sm:p-3 rounded-full transition-transform group-hover:translate-x-1 shrink-0 ${
+                        isLadoB ? 'bg-white/10 text-white' : 'bg-black/5 text-[#0F1222]'
+                      }`}
+                    >
+                      <ArrowRight className="w-5 h-5" />
+                    </div>
+                  </button>
+                ) : (
+                  <div />
+                )}
+              </div>
+            )}
         </main>
       </div>
     </div>

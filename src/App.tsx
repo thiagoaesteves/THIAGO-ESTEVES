@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Plus } from 'lucide-react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -78,6 +78,10 @@ function PortfolioApp() {
 
   const [selectedCase, setSelectedCase] = useState<CaseItem | null>(null);
   const [lightboxData, setLightboxData] = useState<{ url: string; title: string } | null>(null);
+  const casesRef = useRef(cases);
+  const isEditModeRef = useRef(isEditMode);
+  casesRef.current = cases;
+  isEditModeRef.current = isEditMode;
 
   useEffect(() => {
     const handleHash = () => {
@@ -88,8 +92,8 @@ function PortfolioApp() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
-        const found = cases.find((c) => c.slug === hash);
-        if (found) {
+        const found = casesRef.current.find((c) => c.slug === hash);
+        if (found && (isEditModeRef.current || !found.hidden)) {
           setSelectedCase(found);
         } else {
           const targetId = hash === 'servicos' ? 'backstage' : hash === 'sobre' ? 'headliner' : hash;
@@ -115,7 +119,18 @@ function PortfolioApp() {
     return () => window.removeEventListener('hashchange', handleHash);
   }, []); // Mantém o scroll estável ao editar textos
 
+  useEffect(() => {
+    if (!isEditMode && selectedCase) {
+      const latest = cases.find((c) => c.slug === selectedCase.slug);
+      if (selectedCase.hidden || latest?.hidden) {
+        setSelectedCase(null);
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    }
+  }, [isEditMode, selectedCase, cases]);
+
   const handleOpenCase = (c: CaseItem) => {
+    if (!isEditMode && c.hidden) return;
     setSelectedCase(c);
     window.history.replaceState(null, '', `#${c.slug}`);
   };
@@ -133,13 +148,19 @@ function PortfolioApp() {
     setLightboxData(null);
   };
 
-  const casesLadoA = useMemo(() => cases.filter((c) => c.lado === 'A'), [cases]);
-  const casesLadoB = useMemo(() => cases.filter((c) => c.lado === 'B'), [cases]);
-  const casesBonus = useMemo(() => cases.filter((c) => c.lado === 'bonus'), [cases]);
+  const publicCases = useMemo(() => cases.filter((c) => !c.hidden), [cases]);
+  const displayedCases = useMemo(
+    () => (isEditMode ? cases : publicCases),
+    [isEditMode, cases, publicCases]
+  );
 
-  const totalA = useMemo(() => cases.filter((c) => c.lado === 'A').length, [cases]);
-  const totalB = useMemo(() => cases.filter((c) => c.lado === 'B').length, [cases]);
-  const totalBonus = useMemo(() => cases.filter((c) => c.lado === 'bonus').length, [cases]);
+  const casesLadoA = useMemo(() => displayedCases.filter((c) => c.lado === 'A'), [displayedCases]);
+  const casesLadoB = useMemo(() => displayedCases.filter((c) => c.lado === 'B'), [displayedCases]);
+  const casesBonus = useMemo(() => displayedCases.filter((c) => c.lado === 'bonus'), [displayedCases]);
+
+  const totalA = useMemo(() => publicCases.filter((c) => c.lado === 'A').length, [publicCases]);
+  const totalB = useMemo(() => publicCases.filter((c) => c.lado === 'B').length, [publicCases]);
+  const totalBonus = useMemo(() => publicCases.filter((c) => c.lado === 'bonus').length, [publicCases]);
 
   return (
     <div className="min-h-screen bg-[#F6F7F2] text-[#0F1222] font-disp antialiased selection:bg-[#D4FF3A] selection:text-[#0F1222]">
@@ -569,7 +590,7 @@ function PortfolioApp() {
         item={selectedCase}
         onClose={handleCloseCase}
         onSelectCase={handleOpenCase}
-        allCases={cases}
+        allCases={displayedCases}
         onOpenLightbox={handleOpenLightbox}
       />
 

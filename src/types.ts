@@ -44,6 +44,7 @@ export interface CaseItem {
   format?: CardRatioType | string;
   aspectRatio?: string;
   lado?: LadoType;
+  hidden?: boolean;
   gridSpan?: GridSpanType;
   cardRatio?: CardRatioType;
   cardAlign?: CardAlignType;

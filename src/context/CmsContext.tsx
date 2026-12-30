@@ -503,7 +503,13 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateCaseField = async (slug: string, field: keyof CaseItem, value: any) => {
     const updatedCasesList = cases.map((c) => (c.slug === slug ? { ...c, [field]: value } : c));
-    await commitChanges(updatedCasesList, headliner, gridSettings, 'Campo atualizado');
+    const message =
+      field === 'hidden'
+        ? value
+          ? 'Case ocultado (rascunho)'
+          : 'Case visível ao público'
+        : 'Campo atualizado';
+    await commitChanges(updatedCasesList, headliner, gridSettings, message);
   };
 
   const updateCaseGridSpan = async (slug: string, span: GridSpanType) => {

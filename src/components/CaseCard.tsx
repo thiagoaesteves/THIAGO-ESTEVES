@@ -11,6 +11,8 @@ import {
   AlignLeft,
   AlignCenter,
   AlignRight,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { CaseItem, GridSpanType } from '../types';
 import { useCms } from '../context/CmsContext';
@@ -53,6 +55,7 @@ export const CaseCard: React.FC<CaseCardProps> = ({
 }) => {
   const { isEditMode, reorderCases, moveCaseOrder, updateCaseField, updateCaseGridSpan, deleteCase, addCase } = useCms();
   const isLadoA = item.lado === 'A';
+  const isHidden = Boolean(item.hidden);
   const currentSpan: GridSpanType = item.gridSpan || (featured ? 'full' : 'half');
   const isFullWidth = currentSpan === 'full';
 
@@ -328,6 +331,23 @@ export const CaseCard: React.FC<CaseCardProps> = ({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
+                updateCaseField(item.slug, 'hidden', !isHidden);
+              }}
+              className={`flex items-center gap-1 px-2 py-1 text-xs font-mono font-bold cursor-pointer transition-colors ${
+                isHidden
+                  ? 'bg-amber-500 hover:bg-amber-400 text-black'
+                  : 'bg-white/10 hover:bg-white/20 text-white'
+              }`}
+              title={isHidden ? 'Exibir case para o público' : 'Ocultar case (rascunho)'}
+            >
+              {isHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              <span>{isHidden ? 'Oculto' : 'Visível'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
                 onSelect(item);
               }}
               className="flex items-center gap-1 px-2.5 py-1 bg-[#2340FF] text-white text-xs font-mono font-semibold cursor-pointer"
@@ -454,7 +474,7 @@ export const CaseCard: React.FC<CaseCardProps> = ({
       )}
 
       {/* Container do Card (Efeito Lzinho) */}
-      <div className="relative w-full">
+      <div className={`relative w-full transition-opacity duration-300 ${isEditMode && isHidden ? 'opacity-60' : ''}`}>
         <div className={`absolute inset-0 translate-x-1.5 sm:translate-x-2 translate-y-1.5 sm:translate-y-2 ${bgFrameClass} pointer-events-none rounded-none`} />
 
         <div className={`relative z-10 bg-[#1a1e36] overflow-hidden w-full ${coverAspectClass} flex flex-col justify-between p-4 sm:p-6 rounded-none border border-black/30 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] transition-all duration-300`}>
@@ -472,6 +492,15 @@ export const CaseCard: React.FC<CaseCardProps> = ({
           />
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-10 pointer-events-none" />
+
+          {isEditMode && isHidden && (
+            <div className="absolute top-4 left-4 sm:top-5 sm:left-5 z-20 pointer-events-none">
+              <span className="inline-flex items-center gap-1 bg-amber-500 text-black px-2 py-1 text-[11px] font-mono font-bold uppercase tracking-wider shadow">
+                <EyeOff className="w-3 h-3" />
+                <span>Oculto (rascunho)</span>
+              </span>
+            </div>
+          )}
 
           <div className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20" onClick={(e) => e.stopPropagation()}>
             {isEditMode ? (
